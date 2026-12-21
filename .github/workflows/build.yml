@@ -1,0 +1,39 @@
+name: Build JYmusic
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: '构建类型 debug / release'
+        required: false
+        default: 'debug'
+        type: choice
+        options:
+          - debug
+          - release
+      abi:
+        description: '目标架构'
+        required: false
+        default: 'arm64-v8a'
+        type: choice
+        options:
+          - all
+          - arm64-v8a
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout private source
+        uses: actions/checkout@v5
+        with:
+          repository: nl2zjy/JYmusic
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          submodules: recursive
+
+      - name: Build Android APK
+        uses: ./.github/actions/build-android
+        with:
+          build_type: ${{ inputs.build_type }}
+          abi: ${{ inputs.abi }}
